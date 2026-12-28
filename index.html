@@ -105,6 +105,7 @@ input[type=search]{width:200px}
 .tip{position:fixed;z-index:20;max-width:300px;background:var(--ink);color:var(--bg);padding:10px 12px;font-size:13px;pointer-events:none;opacity:0;transition:opacity .1s;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
 .tip.show{opacity:1}.tip h4{margin:0 0 4px;font-size:15px}.tip p{margin:4px 0 0;opacity:.75}
 .tip .tag{background:rgba(255,255,255,.15);color:inherit}
+.td{display:none;background:var(--panel2);padding:10px 12px;margin:2px 0 8px;font-size:13px}.td h4{margin:0 0 4px;font-size:15px}.td p{margin:6px 0 0;color:var(--mute)}@media(hover:none){.td{display:block}}
 /* dex & rules */
 .dex{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
 .dex .card h3{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -132,7 +133,7 @@ td.n{text-align:right;white-space:nowrap}
 
 <main class="wrap" id="v-builder">
  <div class="lay">
-  <aside class="card rail"><p class="lab-s">활성 특성 · 누르면 전직 풀에서 강조</p><div id="traits"></div></aside>
+  <aside class="card rail"><p class="lab-s">활성 특성 · 누르면 설명과 보유 전직 표시</p><div id="traits"></div></aside>
   <section class="card mid">
    <div class="bar" style="justify-content:space-between">
     <h2>파티</h2>
@@ -140,15 +141,15 @@ td.n{text-align:right;white-space:nowrap}
    </div>
    <div class="board" id="board" role="group" aria-label="파티 보드"></div>
    <div class="stats" id="stats"></div>
-   <p class="note">빈 칸을 누르면 아래 전직 풀로 이동해요. 채워진 칸을 누르면 빠져요. 같은 전직은 1명으로만 셉니다.</p>
+   <p class="note">빈 칸을 누르면 아래 전직 풀로 이동해요. 채워진 칸을 누르면 빠져요. 같은 전직은 한 번만 넣을 수 있어요.</p>
   </section>
   <section class="card fxcol"><p class="lab-s">파티원별 받는 효과</p><div id="fx"></div></section>
  </div>
  <section class="card pool" id="poolbox">
-  <div class="ph"><h2>전직 풀</h2><div class="bar"><input type="search" id="q" placeholder="전직·특성 검색" aria-label="전직 또는 특성 검색"><select id="sort" aria-label="정렬"><option value="char">캐릭터순</option><option value="name">이름순</option><option value="n">특성 수</option></select><button class="btn" id="bulk">이미지 일괄 넣기</button><button class="btn" id="imgmode" aria-pressed="false">한 장씩 넣기</button><button class="btn" id="imgclear">이미지 지우기</button></div></div>
+  <div class="ph"><h2>전직 풀</h2><div class="bar"><input type="search" id="q" placeholder="전직·특성 검색" aria-label="전직 또는 특성 검색"><select id="sort" aria-label="정렬"><option value="char">캐릭터순</option><option value="name">이름순</option><option value="n">특성 수</option></select><button class="btn" id="bulk" hidden>이미지 일괄 넣기</button><button class="btn" id="imgmode" hidden aria-pressed="false">한 장씩 넣기</button><button class="btn" id="imgclear" hidden>이미지 지우기</button></div></div>
   <div class="chips" id="chips"></div>
   <div id="pool"></div>
-  <p class="note">이미지 일괄 넣기: 파일 이름 앞 숫자 순서대로 전직에 들어가요(001 = 나이트 엠퍼러, 002 = 룬 마스터 … 전직 풀의 캐릭터순 순서). 숫자가 없으면 고른 순서대로 들어가요. 한 장씩 넣기를 켜고 카드를 누르면 그 전직만 바꿀 수 있어요. 이미지는 96px로 줄여서 이 브라우저에만 저장돼요.</p>
+  <p class="note" hidden>이미지 일괄 넣기: 파일 이름 앞 숫자 순서대로 전직에 들어가요(001 = 나이트 엠퍼러, 002 = 룬 마스터 … 전직 풀의 캐릭터순 순서). 숫자가 없으면 고른 순서대로 들어가요. 한 장씩 넣기를 켜고 카드를 누르면 그 전직만 바꿀 수 있어요. 이미지는 96px로 줄여서 이 브라우저에만 저장돼요.</p>
  </section>
 </main>
 
@@ -178,9 +179,9 @@ td.n{text-align:right;white-space:nowrap}
   <li>둘 다 방랑자·지휘관·원소·고유는 세지 않아요.</li>
  </ul></section>
  <section class="card"><h2>원소 수치</h2>
-  <p class="note" style="margin-top:4px">목표: 원소 2개일 때 각 원소가 파티 딜을 약 1.5% 올리도록. 명목 수치 = 1.5% ÷ (적용 비율 × 체감 효율). 적용 비율은 가정값이에요.</p>
-  <div class="scroll"><table class="stack"><thead><tr><th>원소</th><th>전직</th><th>효과</th><th>가정</th><th>×1.0 수치</th></tr></thead><tbody id="eltab"></tbody></table></div>
-  <p class="note">원소 수 배율: 2개 ×1.0 · 3개 ×1.25 · 4개 ×1.5 · 5개 ×1.75 · 6개 ×2.0. 원소는 보유자 2배가 없어요. 시간도 같은 배율이 적용돼서 +1초에서 최대 +2초까지 늘어나요.</p>
+  <p class="note" style="margin-top:4px">목표: 원소 하나가 파티 딜을 약 1.5% 올리도록. 명목 수치 = 1.5% ÷ (적용 비율 × 체감 효율). 적용 비율은 가정값이에요.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>원소</th><th>전직</th><th>효과</th><th>가정</th><th>수치</th></tr></thead><tbody id="eltab"></tbody></table></div>
+  <p class="note">원소 수가 늘어도 각 원소의 수치는 그대로예요. 원소 2개면 약 3%, 6개면 약 9%로 모은 만큼만 강해져요. 보유자 2배도 없어요.</p>
  </section>
 </div></main>
 
@@ -197,7 +198,7 @@ const COL={"엘소드":"#c0392b","아이샤":"#8e44ad","레나":"#2e9e5b","레�
 // [이름, 그룹, 적용, 단계, 정의, 효과, 확정여부]
 const TR=[
 ["엘 수색대","특수","일반",[2,3,4,5,6],"인게임 스토리에 등장하는 직업.","모든 피해 +1/2/3% (2~4명). 5~6명은 전용 대사·보스전 연출·칭호.",1],
-["원소","특수","원소별",[2,3,4,5,6],"세계를 이루는 근원적인 힘(자연, 천체, 시간 등)과 연계되는 직업.","원소마다 다른 효과. 서로 다른 원소 수만큼 배율 증가(×1.0~2.0). 보유자 2배 없음.",1],
+["원소","특수","원소별",[2,3,4,5,6],"세계를 이루는 근원적인 힘(자연, 천체, 시간 등)과 연계되는 직업.","서로 다른 원소가 2개 이상이면 켜지고, 원소마다 정해진 효과를 파티 전원이 받음. 원소 수에 따른 배율과 보유자 2배는 없음.",1],
 ["고유","특수","고유별",[1],"전직마다 하나뿐인 고유 시너지 (롤토체스 5코스트처럼).","1명부터 켜지고, 독행자와 함께 받을 수 있어요. 고유마다 효과가 달라요.",1],
 ["방랑자","특수","파티",[1],"여러 곳을 떠돌며 넓게 경험한 직업.","1단계로만 켜진 특성 1개당 모든 피해 +1% (최대 5개).",1],
 ["지휘관","특수","파티",[1],"사람들을 이끄는 직업.","2단계 이상 켜진 특성 1개당 모든 피해 +3% (최대 3개).",1],
@@ -223,8 +224,7 @@ const TR=[
 ["소환술사","직업군","보유자만",[2,3],"인게임에서 무언가를 소환.","보유자만 소환물 피해 +6/9%.",1],
 ["총잡이","직업군","보유자만",[1,2],"인게임에서 총을 주로 사용.","1명: 스페셜 액티브 사용 시 그 스킬 피해의 2% 추가 사격. 2명: 대신 엄호 사격 — 다른 총잡이가 스킬을 쓸 때마다 그 스킬 피해의 4% 추가 피해.",1]];
 // 원소: [이름, 효과, 가정, ×1.0 값, 단위]
-const EL=[["불","추가 피해(지속 피해)","항상 적용",1.5,"%"],["물","보스 추가 피해","보스 대상 딜 약 90%",1.7,"%"],["바람","동작·이동·점프 속도","캐릭터마다 가치 다름",3,"%"],["대지","체력 50% 이상인 적에게 피해","전투의 약 50%",3,"%"],["전기","체력 50% 이하인 적에게 피해","전투의 약 50%",3,"%"],["달","크리티컬 피해","원소 6개에서 최대 5%",2.5,"%"],["태양","공격력","원소 6개에서 최대 5%",2.5,"%"],["자연","그로기 중 피해","그로기 구간 딜 약 35%",4.3,"%"],["에테르","스페셜 액티브 피해","스페셜 액티브 딜 약 97%",1.5,"%"],["시간","그로기(프리딜) 시간 증가","원소 6개에서 최대 2초",1,"초"]];
-const ELM={2:1,3:1.25,4:1.5,5:1.75,6:2};
+const EL=[["불","추가 피해(지속 피해)","항상 적용",1.5,"%"],["물","보스 추가 피해","보스 대상 딜 약 90%",1.7,"%"],["바람","동작·이동·점프 속도","캐릭터마다 가치 다름",3,"%"],["대지","체력 50% 이상인 적에게 피해","전투의 약 50%",3,"%"],["전기","체력 50% 이하인 적에게 피해","전투의 약 50%",3,"%"],["달","크리티컬 피해","적용 비율 × 체감 효율 약 60%",2.5,"%"],["태양","공격력","적용 비율 × 체감 효율 약 60%",2.5,"%"],["자연","그로기 중 피해","그로기 구간 딜 약 35%",4.3,"%"],["에테르","스페셜 액티브 피해","스페셜 액티브 딜 약 97%",1.5,"%"],["시간","그로기(프리딜) 시간 증가","고정값",1,"초"]];
 const UNI={'연금술':'로드 아조트가 초월 스킬을 30회(일반 던전 5회) 쓸 때마다 파티 전원 15초간 모든 피해 +10%','매복':'그로기 직후 파티원 각자의 첫 스킬 피해 +20% (기습)','주술':'30초마다 파티원 전원에게 부적, 다음 스페셜 액티브 한 번의 피해 +10%','허무':'데메르시오가 독행자일 때 자기 독행자 효과의 절반을 파티 전원에게 모든 피해로 퍼뜨림 (최대 +1.25%)','천문':'별자리: 60초마다 파티 전원 20초간 크리티컬 피해 +5% (원소: 달과 별개로 계산)','탐욕':'포춘 젬: 애버리스가 버프를 줄 때 무작위 보석 — 루비 55% 다음 스킬 피해 +5% · 사파이어 30% 10초간 매초 MP +10 · 에메랄드 14% 10초간 모든 피해 +3% · 황금 보석 1% 15초간 모든 피해 +15% + 연출'};
 const SUP=new Set(["닉스 피에타","애버리스","데메르시오","라디언트 소울","일천","오버 마인드","블루헨","디우스 아에르"]);
 const SPECIAL=new Set(["고유","방랑자","지휘관"]), EXC=new Set(["방랑자","지휘관","원소","고유"]);
@@ -259,9 +259,9 @@ function effects(C,n){
  if(n&&C.active.has('망각')&&J[n].t.some(t=>key(t)==='망각')){const c=Math.min([...C.active].filter(k=>k!=='망각').length,6),v=[1.5,2.5][C.stage['망각']-1]*c;return [{t:`망각: 시너지 ${c}개 → 본인 모든 피해 +${fmt(v)}% (파티 효과 받지 않음)`,c:'x2'}]}
  const mine=new Set(n?J[n].t.map(key):[]),out=[];
  for(const k of C.active){const d=TM[k],st=C.stage[k],own=mine.has(k);
-  if(k==='고유'){C.subs[k].forEach(u=>out.push({t:`${u}: ${UNI[u]||'미정'}`}));continue}
-  if(k==='원소'){const m=ELM[Math.min(C.cnt[k],6)];const myEl=n?J[n].t.filter(t=>key(t)==='원소').map(sub):[];
-   C.subs[k].forEach(e=>{const E=EL.find(x=>x[0]===e);if(!E)return;if(e==='시간'){out.push({t:`시간: 그로기 +${fmt(E[3]*m)}초`});return}out.push({t:`${e}: ${E[1]} +${fmt(E[3]*m)}%`})});continue}
+  if(k==='고유'){C.subs[k].forEach(u=>{if(u==='허무'&&!C.lone.has('데메르시오'))return;out.push({t:`${u}: ${UNI[u]||'미정'}`})});continue}
+  if(k==='원소'){const myEl=n?J[n].t.filter(t=>key(t)==='원소').map(sub):[];
+   C.subs[k].forEach(e=>{const E=EL.find(x=>x[0]===e);if(!E)return;if(e==='시간'){out.push({t:`시간: 그로기 +${fmt(E[3])}초`});return}out.push({t:`${e}: ${E[1]} +${fmt(E[3])}%`})});continue}
   if(k==='방랑자'){out.push({t:`방랑자 +${Math.min(C.shallow.length,5)}%`});continue}
   if(k==='지휘관'){out.push({t:`지휘관 +${Math.min(C.deep.length,3)*3}%`});continue}
   if(k==='엘 수색대'){out.push({t:`엘 수색대 +${Math.min(st,3)}%${st>=4?' · 연출':''}`});continue}
@@ -306,7 +306,7 @@ function render(){
  $('stats').innerHTML=`<span class="pill">집계 <b>${C.U.length}</b>명</span><span class="pill">활성 특성 <b>${C.active.size}</b></span><span class="pill">얕은 특성 <b>${C.shallow.length}</b></span><span class="pill">깊은 특성 <b>${C.deep.length}</b></span><span class="pill">독행자 <b>${C.lone.size}</b></span>`;
  const rows=Object.keys(C.cnt).filter(k=>TM[k]).sort((a,c)=>C.stage[c]-C.stage[a]||C.cnt[c]-C.cnt[a]);
  $('traits').innerHTML=rows.length?rows.map(k=>{const d=TM[k],st=C.stage[k],mx=st===d[3].length&&st>0,extra=C.subs[k]?' · '+C.subs[k].join(', '):'';
-  return `<button class="tr ${mx?'max':st?'act':''} ${sel===k?'sel':''}" data-t="${esc(k)}" data-tt="${esc(k)}"><span class="hx">${rowIco(k,C)}<span class="cn">${C.cnt[k]}</span></span><span><span class="tn">${esc(k)} <span class="tag ${d[2]==='2배'?'x2':d[2]==='파티'?'pt':d[2]==='보유자만'?'own':d[2]==='개인 발동'?'pt':''}">${esc(d[2])}</span></span><br><span class="pips">${d[3].map((v,i)=>i<st?`<b>${v}</b>`:v).join(' › ')}${esc(extra)}</span></span></button>`}).join(''):'<p class="empty">전직을 넣으면 특성이 나타나요.</p>';
+  return `<button class="tr ${mx?'max':st?'act':''} ${sel===k?'sel':''}" data-t="${esc(k)}" data-tt="${esc(k)}"><span class="hx">${rowIco(k,C)}<span class="cn">${C.cnt[k]}</span></span><span><span class="tn">${esc(k)} <span class="tag ${d[2]==='2배'?'x2':d[2]==='파티'?'pt':d[2]==='보유자만'?'own':d[2]==='개인 발동'?'pt':''}">${esc(d[2])}</span></span><br><span class="pips">${d[3].map((v,i)=>i<st?`<b>${v}</b>`:v).join(' › ')}${esc(extra)}</span></span></button>${sel===k?`<div class="td">${tipTrait(k)}</div>`:''}`}).join(''):'<p class="empty">전직을 넣으면 특성이 나타나요.</p>';
  const non=C.U.filter(n=>!C.lone.has(n));
  const base=non.length?effects(C,null).map(x=>x.t):[];
  let html=`<div class="mem"><h3>파티 공통 효과</h3><div class="fx">${non.length?(base.length?base.map(t=>`<span class="chip">${esc(t)}</span>`).join(''):'<span class="empty">켜진 시너지 없음</span>'):'<span class="empty">모두 독행자예요</span>'}</div>${(()=>{const fg=C.active.has('망각')?C.U.filter(n=>J[n].t.some(t=>key(t)==='망각')).length:0;const w=[C.lone.size?'독행자':'',fg?'망각 보유자':''].filter(Boolean).join('와 ');return non.length&&w?`<p class="note" style="margin-top:4px">${w}는 공통 효과를 받지 않아요.</p>`:''})()}</div>`;
@@ -329,10 +329,12 @@ function renderDex(){
  $('eltab').innerHTML=EL.map(e=>{const j=JOBS.find(x=>x[3].some(t=>key(t)==='원소'&&sub(t)===e[0]));return `<tr><td>${ico('원소 : '+e[0],'sm')}<b>${e[0]}</b></td><td>${j?esc(j[0]):'-'}</td><td>${esc(e[1])}</td><td>${esc(e[2])}</td><td class="n">+${e[3]}${e[4]}</td></tr>`}).join('');
 }
 function save(){const h='b-'+size+'-'+party.slice(0,size).map(n=>n?J[n].i:'x').join('-');if(location.hash!=='#'+h&&view()==='builder')history.replaceState(null,'','#'+h);ls.set('els-hash',h)}
-function load(h){const p=h.split('-');if(p[0]!=='b')return false;const s=+p[1];if(![2,4,6].includes(s))return false;size=s;party=p.slice(2).map(x=>x==='x'?null:IDX[+x]||null);return true}
+function load(h){const p=h.split('-');if(p[0]!=='b')return false;const s=+p[1];if(![2,4,6].includes(s))return false;size=s;party=p.slice(2).map(x=>x==='x'?null:IDX[+x]||null);dedupe();return true}
 function view(){const h=location.hash.slice(1);return h==='traits'||h==='rules'?h:'builder'}
 function route(){const v=view();['builder','traits','rules'].forEach(x=>$('v-'+x).hidden=x!==v);document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));if(v==='builder'){const h=location.hash.slice(1);if(!load(h)){const s=ls.get('els-hash');if(s)load(s)}render()}else renderDex()}
+function dedupe(){const s=new Set();party=party.map(n=>n&&!s.has(n)?(s.add(n),n):null)}
 function addJob(n){if(imgMode){target=n;$('file').value='';$('file').click();return}
+ if(party.slice(0,size).includes(n)){toast(`${n}은(는) 이미 파티에 있어요.`);return}
  const act=party.slice(0,size);let i=-1;for(let k=0;k<size;k++)if(!act[k]){i=k;break}
  if(i<0){toast(`${size}인 파티가 가득 찼어요. 칸을 눌러 빼 주세요.`);return}party[i]=n;render()}
 // tooltip
@@ -340,7 +342,7 @@ const tip=$('tip');
 document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const t=e.target.closest('[data-tt],[data-tj]');if(!t){tip.classList.remove('show');return}tip.innerHTML=t.dataset.tt?tipTrait(t.dataset.tt):tipJob(t.dataset.tj);tip.classList.add('show')});
 document.addEventListener('pointermove',e=>{if(!tip.classList.contains('show'))return;const W=innerWidth,H=innerHeight,r=tip.getBoundingClientRect();let x=e.clientX+14,y=e.clientY+14;if(x+r.width>W-8)x=e.clientX-r.width-14;if(y+r.height>H-8)y=e.clientY-r.height-14;tip.style.left=Math.max(8,x)+'px';tip.style.top=Math.max(8,y)+'px'});
 document.addEventListener('scroll',()=>tip.classList.remove('show'),{passive:true});
-$('sizes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;size=+b.dataset.s;render()});
+$('sizes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;size=+b.dataset.s;dedupe();render()});
 $('board').addEventListener('click',e=>{const b=e.target.closest('.slot');if(!b)return;if(b.classList.contains('full')){party[+b.dataset.i]=null;tip.classList.remove('show');render()}else $('poolbox').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
 $('traits').addEventListener('click',e=>{const b=e.target.closest('.tr');if(!b)return;sel=sel===b.dataset.t?null:b.dataset.t;render()});
 $('pool').addEventListener('click',e=>{const b=e.target.closest('.job');if(b)addJob(b.dataset.j)});
